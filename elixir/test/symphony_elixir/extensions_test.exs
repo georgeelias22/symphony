@@ -461,6 +461,19 @@ defmodule SymphonyElixir.ExtensionsTest do
                  "message" => "Orchestrator is unavailable"
                }
              }
+
+    cross_origin_conn =
+      build_conn()
+      |> put_req_header("origin", "http://attacker.example")
+      |> post("/api/v1/refresh", %{})
+
+    assert json_response(cross_origin_conn, 403) ==
+             %{
+               "error" => %{
+                 "code" => "cross_origin_request_forbidden",
+                 "message" => "Cross-origin unsafe requests are not allowed"
+               }
+             }
   end
 
   test "phoenix observability api preserves snapshot timeout behavior" do
